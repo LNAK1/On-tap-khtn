@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ôn tập cuối học kì I – KHTN 7</title>
+<style>
+:root{--bg:#f3f6fc;--card:#fff;--ink:#17233b;--muted:#66738a;--primary:#365cf5;--good:#16834a;--bad:#c0392b;--line:#e1e7f0}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{background:linear-gradient(120deg,#2448d8,#6884ff);color:white;padding:30px 18px;text-align:center}header h1{margin:0 0 5px;font-size:clamp(22px,4vw,32px)}header p{margin:0;opacity:.9}
+main{max-width:850px;margin:22px auto;padding:0 14px 40px}.panel,.question{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:15px;box-shadow:0 5px 18px #25385b0a}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between}.pill{background:#edf1ff;color:#2949c9;padding:6px 11px;border-radius:30px;font-size:13px;font-weight:700}
+button{border:0;border-radius:10px;padding:11px 16px;font-weight:700;font-size:15px;cursor:pointer;background:var(--primary);color:white}button.secondary{background:#e9eef8;color:#24334d}button:disabled{opacity:.5;cursor:not-allowed}
+.progress{height:8px;background:#e8edf6;border-radius:9px;overflow:hidden;margin-top:12px}.bar{height:100%;width:0;background:#365cf5;transition:width .2s}
+h2{font-size:19px;margin:0 0 12px}.qmeta{color:var(--muted);font-size:13px;font-weight:700;margin-bottom:5px}.question p{margin:5px 0 12px;font-weight:600}
+.option{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);border-radius:10px;margin:8px 0;cursor:pointer}.option:hover{background:#f7f9ff}.option input{margin-top:5px;accent-color:var(--primary)}.option.correct{border-color:#56b783;background:#effaf3}.option.wrong{border-color:#e38a83;background:#fff3f2}
+.feedback{font-size:14px;margin-top:9px;font-weight:650}.correctText{color:var(--good)}.wrongText{color:var(--bad)}
+.tfrow{padding:11px 0;border-top:1px solid var(--line)}.tfrow:first-of-type{border-top:0}.tfrow strong{display:block;margin-bottom:7px}.tfchoices{display:flex;gap:9px}.tfchoices label{flex:1;border:1px solid var(--line);border-radius:9px;padding:8px;text-align:center;cursor:pointer}.tfchoices input{accent-color:var(--primary)}
+.result{display:none;text-align:center}.score{font-size:34px;font-weight:800;color:var(--primary)}.small{font-size:13px;color:var(--muted)}.sectionTitle{margin:28px 2px 12px;font-size:21px}
+@media(max-width:520px){.question,.panel{padding:14px}.tfchoices{gap:5px}.tfchoices label{padding:7px 3px}}
+</style>
+</head>
+<body>
+<header><h1>Ôn tập cuối học kì I – KHTN 7</h1><p>Trắc nghiệm nhiều lựa chọn • Đúng / Sai</p></header>
+<main>
+<section class="panel">
+ <div class="toolbar"><span class="pill">36 câu trắc nghiệm</span><span class="pill">6 câu đúng / sai · 24 ý</span></div>
+ <p>Chọn đáp án cho từng câu. Ở phần Đúng / Sai, chọn một phương án cho mỗi ý. Bấm <b>Nộp bài</b> để xem điểm và đáp án.</p>
+ <div class="progress"><div class="bar" id="bar"></div></div>
+ <p class="small" id="progressText">Đã trả lời 0 / 60 ý</p>
+</section>
+<div class="sectionTitle">I. Trắc nghiệm nhiều lựa chọn</div>
+<div id="mcq"></div>
+<div class="sectionTitle">II. Trắc nghiệm đúng / sai</div>
+<div id="tf"></div>
+<section class="panel toolbar">
+ <button id="submit">Nộp bài</button><button class="secondary" id="reset">Làm lại từ đầu</button>
+</section>
+<section class="panel result" id="result"><h2>Kết quả của bạn</h2><div class="score" id="score"></div><p id="summary"></p><button id="review" class="secondary">Xem lại đáp án</button></section>
+</main>
+<script>
+const mcq = [
+["Theo mô hình Rutherford – Bohr, trong nguyên tử, các electron được xếp thành từng lớp và chuyển động xung quanh đâu?",["Proton","Hạt nhân","Neutron","Hạt mang điện âm"],1],
+["Kí hiệu hóa học của nguyên tố Sodium là gì?",["Na","K","Ca","Mg"],0],
+["Cấu tạo của bảng tuần hoàn các nguyên tố hóa học gồm có:",["Ô nguyên tố, nhóm và chu kì","Ô nguyên tố, phân tử và chu kì","Nhóm, phân tử và hạt nguyên tử","Ô nguyên tố, lớp electron và proton"],0],
+["Phân tử nước gồm 2 nguyên tử H (1 amu) và 1 nguyên tử O (16 amu). Khối lượng phân tử nước là:",["18 amu","17 amu","34 amu","16 amu"],0],
+["Chất nào sau đây là hợp chất?",["Khí carbon dioxide (CO₂)","Kim loại đồng (Cu)","Khí oxygen (O₂)","Khí nitrogen (N₂)"],0],
+["Phân tử methane có công thức CH₄. Biết C = 12 amu, H = 1 amu. Phần trăm khối lượng carbon là:",["50%","25%","80%","75%"],3],
+["Hợp chất có khối lượng phân tử 44 amu, gồm C và O; %C = 27,27%, %O = 72,73%. Công thức hóa học là:",["C₂O","CO","CO₂","CO₃"],2],
+["Tốc độ cho biết mức độ nhanh hay chậm của chuyển động, được xác định bằng:",["Quãng đường đi được","Thời gian chuyển động","Quãng đường đi được trong một đơn vị thời gian","Quãng đường đi được trong một giây"],2],
+["Đơn vị nào sau đây không phải đơn vị đo tốc độ?",["m/s","kg/m³","km/h","cm/s"],1],
+["Khi loa điện phát ra âm thanh, âm truyền từ loa đến tai người nghe trong không khí như thế nào?",["Hạt không khí đi thẳng từ loa đến tai","Màng loa dao động làm các lớp không khí xung quanh dao động và truyền âm đi","Màng loa tạo vùng chân không","Không khí chỉ truyền nhiệt từ loa đến tai"],1],
+["Đơn vị đo tần số dao động là gì?",["Hertz (Hz)","Decibel (dB)","Mét trên giây (m/s)","Giây (s)"],0],
+["Tai con người nghe thấy âm càng to khi:",["Biên độ dao động của nguồn âm càng nhỏ","Tần số dao động càng nhỏ","Quãng đường truyền âm càng xa","Biên độ dao động của nguồn âm càng lớn"],3],
+["Theo mô hình Rutherford – Bohr, các electron trong nguyên tử:",["Chuyển động hỗn độn trong hạt nhân","Sắp xếp thành từng lớp vỏ xung quanh hạt nhân","Nằm cố định cùng proton trong hạt nhân","Chỉ tồn tại ở lớp vỏ ngoài cùng"],1],
+["Kí hiệu hóa học của nguyên tố Fluorine là:",["Fm","Na","F","Fe"],2],
+["Bảng tuần hoàn các nguyên tố hóa học hiện nay được cấu tạo bởi:",["Ô nguyên tố, nhóm và chu kì","Hạt nhân, electron và neutron","Kim loại, phi kim và khí hiếm","Nguyên tử, phân tử và hợp chất"],0],
+["Phân tử calcium carbonate CaCO₃ có khối lượng phân tử bao nhiêu amu? (Ca = 40; C = 12; O = 16)",["107 amu","108 amu","106 amu","100 amu"],2],
+["Dãy nào sau đây chỉ gồm các đơn chất?",["Nước, khí oxygen, muối ăn","Khí hydrogen, khí oxygen, sắt, đồng","Nước, carbon dioxide, đồng, muối ăn","Muối ăn, đường, nhôm, sắt"],1],
+["Trong hợp chất SO₂, phần trăm khối lượng oxygen là bao nhiêu? (S = 32; O = 16)",["27,27%","50%","72,73%","80%"],2],
+["Hợp chất gồm C và H có thành phần phần trăm khối lượng lần lượt 75% và 25%, khối lượng phân tử 16 amu. Công thức là:",["CH₂","CH₄","C₂H₂","C₂H₄"],1],
+["Tốc độ chuyển động cho biết:",["Thời gian vật chuyển động","Mức độ nhanh hay chậm của chuyển động","Hình dạng quỹ đạo chuyển động","Khối lượng của vật"],1],
+["Đơn vị đo tốc độ thường dùng trong giao thông đường bộ là:",["km/h","kg","m²","m³"],0],
+["Khi nguồn âm dao động, âm truyền qua không khí đến tai chủ yếu nhờ:",["Các phần tử không khí dao động và truyền dao động cho nhau","Không khí chuyển động thẳng từ nguồn âm đến tai","Các phân tử không khí bay theo nguồn âm đến tai","Ánh sáng truyền dao động"],0],
+["Đơn vị đo tần số là:",["Mét (m)","Giây (s)","Hertz (Hz)","Decibel (dB)"],2],
+["Độ to của âm liên quan trực tiếp đến đại lượng nào?",["Biên độ dao động của nguồn âm","Tốc độ truyền âm trong không khí","Khoảng cách giữa hai tai","Khối lượng nguồn âm"],0],
+["Theo mô hình Rutherford – Bohr, electron trong nguyên tử:",["Nằm yên ở tâm nguyên tử","Chuyển động quanh hạt nhân theo từng lớp","Nằm bên trong hạt nhân","Phân bố đều, không xếp thành lớp"],1],
+["Kí hiệu hóa học của nguyên tố potassium là:",["P","Po","Ka","K"],3],
+["Trong bảng tuần hoàn, chu kì là dãy các nguyên tố mà nguyên tử có cùng:",["Số neutron","Khối lượng nguyên tử","Số electron lớp ngoài cùng","Số lớp electron"],3],
+["Cho C = 12; O = 16. Khối lượng phân tử CO₂ là:",["28 amu","44 amu","32 amu","60 amu"],1],
+["Dãy nào sau đây chỉ gồm các đơn chất?",["O₂, H₂O, Fe","NaCl, CO₂, H₂","Al, H₂SO₄, S","N₂, Cu, Cl₂"],3],
+["Cho H = 1; O = 16. Phần trăm khối lượng oxygen trong phân tử nước H₂O là:",["88,9%","11,1%","33,3%","66,7%"],0],
+["Hợp chất X gồm sulfur và oxygen, khối lượng phân tử 80 amu; sulfur chiếm 40% khối lượng. (S = 32; O = 16). Công thức X là:",["SO","SO₂","SO₃","S₂O"],1],
+["Trên cùng quãng đường từ nhà đến trường, An đi hết 10 phút, Bình đi hết 12 phút. Nhận xét nào đúng?",["An chuyển động nhanh hơn Bình","Bình chuyển động nhanh hơn An","Hai bạn nhanh như nhau","Không thể so sánh"],0],
+["Đơn vị nào sau đây không phải đơn vị đo tốc độ?",["m/s","km/h","N/m²","cm/s"],2],
+["Khi gảy dây đàn guitar, âm thanh truyền đến tai người nghe là do:",["Các phân tử không khí đi thẳng từ dây đàn đến tai","Dây đàn dao động làm các lớp không khí dao động và truyền đến tai","Dây đàn phát ra ánh sáng","Chỉ có dây đàn dao động, không khí đứng yên"],1],
+["Đơn vị đo tần số là:",["Hertz (Hz)","Mét (m)","Giây (s)","Decibel (dB)"],0],
+["Âm phát ra càng to khi:",["Tần số dao động càng lớn","Thời gian dao động càng dài","Kích thước nguồn âm càng nhỏ","Biên độ dao động của nguồn âm càng lớn"],3]
+];
+const tf = [
+["Thí nghiệm gảy dây đàn và gõ thanh kim loại cho thấy âm truyền được trong chất rắn, chất lỏng và chất khí, nhưng không truyền được trong chân không.",[["Sóng âm chỉ truyền được trong chất khí, không thể truyền trong chất rắn và chất lỏng.",false],["Tốc độ truyền âm trong chất rắn thường lớn hơn trong chất lỏng và chất khí.",true],["Sóng âm không thể truyền qua môi trường chân không.",true],["Áp tai xuống bàn khi gõ nhẹ có thể nghe âm rõ và sớm hơn người đứng ngoài không khí.",true]]],
+["Quan sát đồ thị quãng đường – thời gian của ô tô ở trang 4 (các điểm O(0;0), A(1;40), B(2;80), C(3;80), D(4;100)).",[["Trong 2 giờ đầu tiên, xe ô tô chuyển động với tốc độ 40 km/h.",true],["Từ t = 2 h đến t = 3 h, xe ô tô dừng lại.",true],["Tốc độ của xe trên đoạn CD là 40 km/h.",false],["Sau 4 giờ, xe ô tô đi được tổng cộng 80 km.",false]]],
+["Một nhóm học sinh gảy dây đàn guitar, áp tai vào mặt bàn khi gõ nhẹ và nghe tiếng đồng hồ trong hộp nước.",[["Khi gảy dây đàn, dây đàn dao động chính là nguồn âm.",true],["Sóng âm chỉ truyền được trong chất khí, không truyền được trong chất rắn và chất lỏng.",false],["Khi âm truyền trong chất rắn, các phần tử cấu tạo chất rắn dao động quanh vị trí cân bằng và truyền dao động cho nhau.",true],["Thí nghiệm nghe âm phát ra từ nguồn âm đặt trong nước chứng tỏ âm truyền được trong chất lỏng.",true]]],
+["Đồ thị quãng đường – thời gian của một vật chuyển động thẳng đều có các điểm (0 s; 0 m), (1 s; 4 m), (2 s; 8 m), (3 s; 12 m), (4 s; 16 m), (5 s; 20 m).",[["Sau 2 giây kể từ lúc bắt đầu chuyển động, vật đi được 8 m.",true],["Trong suốt thời gian chuyển động, tốc độ của vật thay đổi.",false],["Tốc độ của vật trên cả quãng đường là 5 m/s.",false],["Đồ thị biểu diễn sự phụ thuộc của quãng đường vào thời gian là một đường thẳng.",true]]],
+["Đồ thị quãng đường – thời gian của xe máy: 0–1 h đi từ 0 đến 40 km; 1–1,5 h giữ nguyên 40 km; 1,5–2,5 h đi từ 40 đến 70 km.",[["Trong 1 giờ đầu, xe máy đi được quãng đường 40 km.",true],["Từ 1 h đến 1,5 h, xe máy chuyển động với tốc độ 40 km/h.",false],["Tốc độ của xe máy từ 1,5 h đến 2,5 h là 30 km/h.",true],["Sau 2,5 h kể từ lúc xuất phát, xe máy đi được tổng quãng đường 110 km.",false]]],
+["Điện thoại đang phát nhạc được bọc kín trong túi nilông, buộc miệng túi rồi thả chìm vào chậu nước; áp tai vào thành chậu vẫn nghe tiếng nhạc.",[["Âm thanh truyền qua lớp nước và thành chậu rồi đến tai người nghe.",true],["Thí nghiệm chứng tỏ âm truyền được trong chất lỏng.",true],["Thí nghiệm chứng tỏ âm không truyền được trong chất rắn.",false],["Âm thanh có thể truyền được trong môi trường chân không.",false]]]
+];
+const mcqBox=document.getElementById('mcq'), tfBox=document.getElementById('tf');
+mcq.forEach((q,i)=>{let d=document.createElement('section');d.className='question';d.innerHTML=`<div class="qmeta">Câu ${i+1} · Chọn một đáp án</div><p>${q[0]}</p>`+q[1].map((a,j)=>`<label class="option"><input type="radio" name="m${i}" value="${j}"><span>${"ABCD"[j]}. ${a}</span></label>`).join('')+`<div class="feedback" id="mf${i}"></div>`;mcqBox.appendChild(d)});
+tf.forEach((q,i)=>{let d=document.createElement('section');d.className='question';d.innerHTML=`<div class="qmeta">Câu ${i+1} · Đúng / Sai</div><p>${q[0]}</p>`+q[1].map((a,j)=>`<div class="tfrow"><strong>${"abcd"[j]}) ${a[0]}</strong><div class="tfchoices"><label><input type="radio" name="t${i}_${j}" value="true"> Đúng</label><label><input type="radio" name="t${i}_${j}" value="false"> Sai</label></div><div class="feedback" id="tf${i}_${j}"></div></div>`).join('');tfBox.appendChild(d)});
+function update(){let n=document.querySelectorAll('input:checked').length;document.getElementById('progressText').textContent=`Đã trả lời ${n} / 60 ý`;document.getElementById('bar').style.width=(n/60*100)+'%'}
+document.addEventListener('change',update);
+let submitted=false;
+document.getElementById('submit').onclick=()=>{let score=0,answered=0;
+mcq.forEach((q,i)=>{let chosen=document.querySelector(`input[name=m${i}]:checked`),fb=document.getElementById('mf'+i);if(chosen){answered++;if(+chosen.value===q[2])score++;fb.className='feedback '+(+chosen.value===q[2]?'correctText':'wrongText');fb.textContent=(+chosen.value===q[2]?'✓ Chính xác. ':'✗ Chưa đúng. ')+`Đáp án: ${"ABCD"[q[2]]}. ${q[1][q[2]]}`;}else{fb.className='feedback wrongText';fb.textContent=`Chưa trả lời. Đáp án: ${"ABCD"[q[2]]}. ${q[1][q[2]]}`;}});
+tf.forEach((q,i)=>q[1].forEach((a,j)=>{let chosen=document.querySelector(`input[name=t${i}_${j}]:checked`),fb=document.getElementById(`tf${i}_${j}`),ok=String(a[1]);if(chosen){answered++;if(chosen.value===ok)score++;}fb.className='feedback '+(chosen&&chosen.value===ok?'correctText':'wrongText');fb.textContent=(chosen&&chosen.value===ok?'✓ Chính xác. ':'✗ Đáp án đúng: ')+(a[1]?'Đúng':'Sai')+'.';}));
+document.getElementById('score').textContent=`${score} / 60`;document.getElementById('summary').textContent=`Bạn đã trả lời ${answered}/60 ý. Điểm quy đổi: ${(score/60*10).toFixed(2)} / 10.`;document.getElementById('result').style.display='block';document.getElementById('result').scrollIntoView({behavior:'smooth'});submitted=true;};
+document.getElementById('reset').onclick=()=>{if(confirm('Xóa toàn bộ câu trả lời và làm lại?'))location.reload()};
+document.getElementById('review').onclick=()=>document.querySelector('.sectionTitle').scrollIntoView({behavior:'smooth'});
+</script>
+</body></html>
